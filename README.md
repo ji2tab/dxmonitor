@@ -12,10 +12,19 @@ Raspberry Pi（64bit OS）で次のコマンドを実行してください。
 curl -sL https://raw.githubusercontent.com/ji2tab/dxmonitor/main/get_run.sh | sudo bash
 ```
 
+途中で利用条件と、3 つの個別の同意（MMDVM＝電波を使う／SoftAMBE＝ソフトのボコーダー／NEC リスト）を聞きます。
+同意しなかったものは入りません（前から入っていれば止めて退避します）。
+
 版を指定する場合：
 
 ```
 curl -sL https://raw.githubusercontent.com/ji2tab/dxmonitor/main/get_run.sh | sudo bash -s 20261208m
+```
+
+質問なしで入れる場合（同意するものだけ yes を付ける。付けないものは「同意しない」になります）：
+
+```
+curl -sL https://raw.githubusercontent.com/ji2tab/dxmonitor/main/get_run.sh | sudo DXH_AGREE=yes DXH_MMDVM_AGREE=yes DXH_SOFT_AMBE_AGREE=yes DXH_NEC_AGREE=yes bash
 ```
 
 ## 必要なもの
