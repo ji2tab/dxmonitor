@@ -36,5 +36,12 @@ curl -sL "$DL_URL" -o "$DL_DIR/$RUN_NAME"
 SIZE=$(stat -c%s "$DL_DIR/$RUN_NAME" 2>/dev/null || stat -f%z "$DL_DIR/$RUN_NAME" 2>/dev/null)
 [ "$SIZE" -gt 1000000 ] || { echo "止: ファイルが小さすぎます"; rm -f "$DL_DIR/$RUN_NAME"; exit 1; }
 chmod +x "$DL_DIR/$RUN_NAME"
+trap 'rm -f "$DL_DIR/$RUN_NAME"' EXIT
 echo "インストール… ($(du -h "$DL_DIR/$RUN_NAME" | cut -f1))"
-TMPDIR="$DL_DIR" "$DL_DIR/$RUN_NAME"
+# curl … | sudo bash で呼ばれると標準入力がこのスクリプト自身になり、インストーラが質問できない。
+# 端末があれば端末から聞く（DXH_AGREE=yes を付けたときは、今までどおり聞かずに環境変数だけで入れる）
+if [ ! -t 0 ] && [ "${DXH_AGREE:-}" != yes ] && { : </dev/tty; } 2>/dev/null; then
+  TMPDIR="$DL_DIR" "$DL_DIR/$RUN_NAME" </dev/tty
+else
+  TMPDIR="$DL_DIR" "$DL_DIR/$RUN_NAME"
+fi
