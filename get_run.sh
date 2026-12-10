@@ -28,11 +28,13 @@ for a in json.load(sys.stdin).get('assets',[]):
     if a['name'].endswith('.run'): print(a['browser_download_url']); break" 2>/dev/null)
 [ -n "$DL_URL" ] || { echo "止: .run がありません"; exit 1; }
 
+# ダウンロードと展開はディスク上（/var/tmp）を使う（tmpfs の /tmp は Pi では小さい）
+DL_DIR="${TMPDIR:-/var/tmp}"
 echo "取得中… $RUN_NAME"
-curl -sL "$DL_URL" -o "/tmp/$RUN_NAME"
+curl -sL "$DL_URL" -o "$DL_DIR/$RUN_NAME"
 
-SIZE=$(stat -c%s "/tmp/$RUN_NAME" 2>/dev/null || stat -f%z "/tmp/$RUN_NAME" 2>/dev/null)
-[ "$SIZE" -gt 1000000 ] || { echo "止: ファイルが小さすぎます"; rm -f "/tmp/$RUN_NAME"; exit 1; }
-chmod +x "/tmp/$RUN_NAME"
-echo "インストール… ($(du -h "/tmp/$RUN_NAME" | cut -f1))"
-"/tmp/$RUN_NAME"
+SIZE=$(stat -c%s "$DL_DIR/$RUN_NAME" 2>/dev/null || stat -f%z "$DL_DIR/$RUN_NAME" 2>/dev/null)
+[ "$SIZE" -gt 1000000 ] || { echo "止: ファイルが小さすぎます"; rm -f "$DL_DIR/$RUN_NAME"; exit 1; }
+chmod +x "$DL_DIR/$RUN_NAME"
+echo "インストール… ($(du -h "$DL_DIR/$RUN_NAME" | cut -f1))"
+TMPDIR="$DL_DIR" "$DL_DIR/$RUN_NAME"
